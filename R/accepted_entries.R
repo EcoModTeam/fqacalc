@@ -314,9 +314,14 @@ accepted_entries <- function(x, key = "name", db,
 
   #PREPARING REGIONAL DATABASE FOR JOINING
 
-  #get fqa db
+  #get fqa db and normalize key columns to match uppercased user input
   regional_fqa <- fqadata::fqa_db %>%
-    dplyr::filter(.data$fqa_db == db)
+    dplyr::filter(.data$fqa_db == db) %>%
+    dplyr::mutate(name = toupper(.data$name),
+                  acronym = toupper(.data$acronym)) %>%
+    #prefer accepted_scientific_name when uppercasing collapses a duplicate entry
+    dplyr::arrange(.data$name_origin != "accepted_scientific_name") %>%
+    dplyr::distinct(.data$name, .data$accepted_scientific_name, .keep_all = TRUE)
 
   #error if fqa db does not have complete set of acronyms
   if( key == "acronym" &

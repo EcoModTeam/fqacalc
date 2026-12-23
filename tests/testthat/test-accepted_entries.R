@@ -625,3 +625,52 @@ test_that("accepted_entries considers two names names associated with same ID to
                           common_name = c("Subalpine Fir", "Rocky Mountain Douglas-Fir"),
                           fqa_db = c("wyoming_2017", "wyoming_2017")))
 })
+
+#testing mixed-case database names---------------------------------------------
+
+test_that("accepted_entries matches db names that contain lowercase letters", {
+  expected_typha <- data.frame(
+    name = "TYPHA XGLAUCA",
+    name_origin = "accepted_scientific_name",
+    acronym = "TYPGLA",
+    accepted_scientific_name = "Typha xglauca",
+    family = "Typhaceae",
+    nativity = "introduced",
+    c = 0,
+    w = -5,
+    wetland_indicator = NA_character_,
+    physiognomy = "forb",
+    duration = "perennial",
+    common_name = "Hybrid Cat-Tail",
+    fqa_db = "michigan_2014"
+  )
+
+  expect_equal(
+    accepted_entries(x = data.frame(name = "TYPHA xGLAUCA"), db = "michigan_2014", native = FALSE),
+    expected_typha
+  )
+  expect_equal(
+    accepted_entries(x = data.frame(name = "typha xglauca"), db = "michigan_2014", native = FALSE),
+    expected_typha
+  )
+})
+
+test_that("accepted_entries deduplicates db entries that collide after uppercasing", {
+  allium <- accepted_entries(
+    x = data.frame(name = "ALLIUM FISTULOSUM"),
+    db = "chicago_region_2017",
+    native = FALSE
+  )
+  expect_equal(nrow(allium), 1)
+  expect_equal(allium$name_origin, "accepted_scientific_name")
+  expect_equal(allium$acronym, "ALLFIS")
+
+  coreopsis <- suppressMessages(accepted_entries(
+    x = data.frame(name = "COREOPSIS GRANDIFLORA"),
+    db = "chicago_region_2017",
+    native = FALSE
+  ))
+  expect_equal(nrow(coreopsis), 1)
+  expect_equal(coreopsis$name_origin, "accepted_scientific_name")
+  expect_equal(coreopsis$acronym, "CORGRA")
+})
